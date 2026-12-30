@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RW UNIVERSE | ALLPLUS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#02040d;color:white;font-family:Arial,sans-serif;overflow:hidden}
+canvas{display:block}
+#intro{
+position:fixed;inset:0;z-index:10;
+background:radial-gradient(ellipse at center,#14234c,#03040c 75%);
+display:flex;align-items:center;justify-content:center;
+text-align:center;padding:22px;transition:1s
+}
+.intro-box{max-width:500px}
+.logo{font-size:clamp(38px,9vw,65px);font-weight:900;letter-spacing:5px;
+background:linear-gradient(90deg,#65eaff,#a88bff,#fff);
+-webkit-background-clip:text;color:transparent}
+.tag{letter-spacing:6px;color:#91a9d5;margin:14px 0 30px}
+p{color:#aabbd8;line-height:1.7}
+.btn{
+border:1px solid #4edbff;background:#092342;color:#fff;
+padding:14px 23px;border-radius:30px;margin:8px;
+font-size:14px;cursor:pointer
+}
+.btn:hover{background:#145184}
+#hud{position:fixed;top:18px;left:18px;right:18px;
+z-index:3;display:flex;justify-content:space-between;align-items:center;
+pointer-events:none}
+#hud>*{pointer-events:auto}
+.small-logo{font-weight:bold;letter-spacing:2px;color:#7deaff}
+#sound{background:#10243b;border:1px solid #3b7298;
+color:white;padding:10px 13px;border-radius:20px}
+#hint{position:fixed;top:65px;left:50%;transform:translateX(-50%);
+color:#a9c9e8;font-size:11px;text-align:center;z-index:2;
+white-space:nowrap;pointer-events:none}
+#panel{
+display:none;position:fixed;z-index:5;left:50%;top:50%;
+transform:translate(-50%,-50%);width:min(88%,390px);
+padding:25px;border:1px solid #3c9bc7;border-radius:20px;
+background:rgba(4,13,32,.94);text-align:center;
+box-shadow:0 0 45px #0875a455
+}
+#panel h2{color:#8ceaff;margin-bottom:12px}
+#panel p{font-size:14px}
+#controls{
+position:fixed;bottom:24px;left:20px;z-index:4;
+display:grid;grid-template-columns:repeat(3,48px);
+gap:6px;opacity:.8
+}
+.move{
+width:48px;height:43px;border:1px solid #5c9ab9;
+border-radius:12px;background:#102b49cc;color:white;
+font-size:19px;touch-action:none
+}
+.empty{visibility:hidden}
+#controls-note{position:fixed;bottom:8px;left:20px;
+font-size:9px;color:#8198b7;z-index:4}
+#world-list{position:fixed;right:15px;bottom:24px;z-index:4;
+display:flex;flex-direction:column;gap:6px;max-height:45vh;
+overflow:auto}
+.world-btn{background:#07182dcc;color:#bdeeff;border:1px solid #285b7a;
+padding:9px 12px;border-radius:15px;font-size:11px;text-align:left}
+#loading{position:fixed;inset:0;z-index:8;background:#02040d;
+display:flex;align-items:center;justify-content:center;
+color:#7deaff;letter-spacing:4px}
+@media(max-width:600px){
+#world-list{right:9px;bottom:20px}
+.world-btn{font-size:9px;padding:8px}
+#controls{left:10px;bottom:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">INITIALIZING UNIVERSE...</div>
+
+<div id="intro">
+ <div class="intro-box">
+  <div class="logo">RW UNIVERSE</div>
+  <div class="tag">ALLPLUS · NO LIMIT</div>
+  <p>A new digital universe is waiting to be explored.<br>
+  Discover worlds beyond imagination.</p>
+  <br>
+  <button class="btn" id="watch">WATCH INTRO</button>
+  <button class="btn" id="skip">SKIP INTRO</button>
+  <p style="font-size:10px;margin-top:20px">YOUR WORLD. YOUR EXPLORATION.</p>
+ </div>
+</div>
+
+<div id="hud">
+ <div class="small-logo">RW UNIVERSE</div>
+ <button id="sound">SOUND: OFF</button>
+</div>
+
+<div id="hint">EXPLORE THE UNIVERSE · SELECT A PLANET TO ENTER</div>
+
+<div id="panel">
+ <h2 id="worldTitle">WORLD</h2>
+ <p id="worldDescription"></p>
+ <br>
+ <button class="btn" id="enterWorld">EXPLORE WORLD</button>
+ <button class="btn" id="closePanel">BACK</button>
+</div>
+
+<div id="controls">
+ <div class="empty"></div>
+ <button class="move" data-move="forward">▲</button>
+ <div class="empty"></div>
+ <button class="move" data-move="left">◀</button>
+ <button class="move" data-move="back">▼</button>
+ <button class="move" data-move="right">▶</button>
+</div>
+<div id="controls-note">MOBILE MOVEMENT</div>
+
+<div id="world-list"></div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x02040d);
+scene.fog=new THREE.FogExp2(0x02040d,0.0015);
+
+const camera=new THREE.PerspectiveCamera(
+60,innerWidth/innerHeight,.1,1500
+);
+camera.position.set(0,65,125);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8daaff,1.5));
+
+const sun=new THREE.PointLight(0x77cfff,350,500);
+sun.position.set(0,0,0);
+scene.add(sun);
+
+const starGeo=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<3500;i++){
+ const r=THREE.MathUtils.randFloat(180,650);
+ const a=Math.random()*Math.PI*2;
+ const b=Math.acos(THREE.MathUtils.randFloat(-1,1));
+ starPositions.push(
+ r*Math.sin(b)*Math.cos(a),
+ r*Math.cos(b),
+ r*Math.sin(b)*Math.sin(a)
+ );
+}
+starGeo.setAttribute('position',
+new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeo,
+new THREE.PointsMaterial({
+color:0xb8d9ff,size:1.3,transparent:true,opacity:.8
+}));
+scene.add(stars);
+
+const core=new THREE.Mesh(
+new THREE.SphereGeometry(12,64,64),
+new THREE.MeshStandardMaterial({
+color:0x174c8d,emissive:0x063b88,
+emissiveIntensity:2,roughness:.35
+})
+);
+scene.add(core);
+
+const coreGlow=new THREE.Mesh(
+new THREE.SphereGeometry(13,32,32),
+new THREE.MeshBasicMaterial({
+color:0x299fff,transparent:true,opacity:.09,
+side:THREE.BackSide
+})
+);
+scene.add(coreGlow);
+
+const worlds=[
+{name:"GAMING UNIVERSE",color:0x168aff,
+desc:"Discover games, gaming experiences, reviews and the future home of RAIHAN: THE UNKNOWN.",
+pos:[55,8,0]},
+{name:"AI HUB",color:0x9d62ff,
+desc:"Explore artificial intelligence, useful tools, experiments and digital discoveries.",
+pos:[28,5,-48]},
+{name:"TECH & CYBER",color:0x19d6d0,
+desc:"Explore technology, cybersecurity education and the digital world.",
+pos:[-28,8,-48]},
+{name:"MYSTERY WORLD",color:0x9b75dc,
+desc:"Discover mysteries, puzzles, investigations and unexplained stories.",
+pos:[-55,5,0]},
+{name:"CREATOR STUDIO",color:0xff9c4c,
+desc:"A creative space for editing, design, content creation and imagination.",
+pos:[-28,8,48]},
+{name:"COMMUNITY",color:0x42e6a4,
+desc:"A place for community profiles, discussions, achievements and connection.",
+pos:[28,5,48]}
+];
+
+const planetMeshes=[];
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let selected=null;
+let cinematic=false;
+let soundOn=false;
+let angle=0;
+
+function makeLabel(text,color){
+ const c=document.createElement('canvas');
+ c.width=512;c.height=100;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#ffffff';
+ ctx.font='bold 30px Arial';
+ ctx.textAlign='center';
+ ctx.fillText(text,256,55);
+ const tex=new THREE.CanvasTexture(c);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+ map:tex,transparent:true,depthTest:false
+ }));
+ sprite.scale.set(23,4.5,1);
+ return sprite;
+}
+
+worlds.forEach((w,i)=>{
+ const group=new THREE.Group();
+ const geo=new THREE.SphereGeometry(7,48,48);
+ const mat=new THREE.MeshStandardMaterial({
+ color:w.color,roughness:.55,metalness:.2,
+ emissive:w.color,emissiveIntensity:.22
+ });
+ const planet=new THREE.Mesh(geo,mat);
+ group.add(planet);
+
+ const atmosphere=new THREE.Mesh(
+ new THREE.SphereGeometry(7.8,32,32),
+ new THREE.MeshBasicMaterial({
+ color:w.color,transparent:true,opacity:.13,
+ side:THREE.BackSide
+ }));
+ group.add(atmosphere);
+
+ if(i===0||i===3){
+  const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(10,.35,8,100),
+  new THREE.MeshBasicMaterial({color:w.color}));
+  ring.rotation.x=Math.PI/2.4;
+  group.add(ring);
+ }
+
+ const label=makeLabel(w.name,w.color);
+ label.position.y=12;
+ group.add(label);
+
+ group.position.set(...w.pos);
+ scene.add(group);
+ planetMeshes.push({group,planet,data:w});
+
+ const btn=document.createElement('button');
+ btn.className='world-btn';
+ btn.textContent=w.name;
+ btn.onclick=()=>openWorld(w);
+ document.getElementById('world-list').appendChild(btn);
+});
+
+function openWorld(w){
+ selected=w;
+ document.getElementById('worldTitle').textContent=w.name;
+ document.getElementById('worldDescription').textContent=w.desc;
+ document.getElementById('panel').style.display='block';
+}
+function closeWorld(){
+ document.getElementById('panel').style.display='none';
+ selected=null;
+}
+document.getElementById('closePanel').onclick=closeWorld;
+document.getElementById('enterWorld').onclick=()=>{
+ if(!selected)return;
+ document.getElementById('worldTitle').textContent=selected.name;
+ document.getElementById('worldDescription').textContent=
+ "Welcome to "+selected.name+". This world is part of the RW UNIVERSE development roadmap. Its full experience will arrive in a future phase.";
+ document.getElementById('enterWorld').style.display='none';
+};
+document.getElementById('closePanel').addEventListener('click',()=>{
+ document.getElementById('enterWorld').style.display='inline-block';
+});
+
+let keys={};
+window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+document.querySelectorAll('.move').forEach(btn=>{
+ const key=btn.dataset.move;
+ const down=e=>{e.preventDefault();keys[key]=true};
+ const up=e=>{e.preventDefault();keys[key]=false};
+ btn.addEventListener('pointerdown',down);
+ btn.addEventListener('pointerup',up);
+ btn.addEventListener('pointerleave',up);
+ btn.addEventListener('pointercancel',up);
+});
+
+let startX=0,startY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ startX=e.clientX;startY=e.clientY;
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(Math.abs(e.clientX-startX)>8||
+ Math.abs(e.clientY-startY)>8)return;
+ pointer.x=(e.clientX/innerWidth)*2-1;
+ pointer.y=-(e.clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(
+ planetMeshes.map(p=>p.planet),false);
+ if(hits.length){
+ const found=planetMeshes.find(p=>p.planet===hits[0].object);
+ if(found)openWorld(found.data);
+ }
+});
+
+function startUniverse(watch){
+ document.getElementById('intro').style.opacity='0';
+ setTimeout(()=>document.getElementById('intro').style.display='none',1000);
+ cinematic=watch;
+ angle=0;
+}
+
+document.getElementById('watch').onclick=()=>startUniverse(true);
+document.getElementById('skip').onclick=()=>startUniverse(false);
+
+document.getElementById('sound').onclick=()=>{
+ soundOn=!soundOn;
+ document.getElementById('sound').textContent=
+ soundOn?'SOUND: ON':'SOUND: OFF';
+};
+
+function animate(){
+ requestAnimationFrame(animate);
+ const t=performance.now()*.001;
+
+ planetMeshes.forEach((p,i)=>{
+  p.group.rotation.y=t*.12+i*.2;
+  p.planet.position.y=Math.sin(t*.7+i)*.7;
+ });
+
+ stars.rotation.y=t*.008;
+
+ if(cinematic){
+  angle+=.0018;
+  camera.position.x=Math.sin(angle)*125;
+  camera.position.z=Math.cos(angle)*125;
+  camera.position.y=48+Math.sin(angle*2)*12;
+  camera.lookAt(0,0,0);
+  if(angle>Math.PI*2)cinematic=false;
+ }else{
+  const speed=1.1;
+  if(keys.forward||keys.w)camera.position.z-=speed;
+  if(keys.back||keys.s)camera.position.z+=speed;
+  if(keys.left||keys.a)camera.position.x-=speed;
+  if(keys.right||keys.d)camera.position.x+=speed;
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-120,120);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-120,120);
+  camera.lookAt(0,0,0);
+ }
+ renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+document.getElementById('loading').style.display='none';
+</script>
+</body>
+</html>
