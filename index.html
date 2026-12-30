@@ -7,382 +7,345 @@
 <title>RW UNIVERSE | ALLPLUS</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#02040d;color:white;font-family:Arial,sans-serif;overflow:hidden}
+:root{
+--cyan:#65dcff;--blue:#368dff;--glass:rgba(5,14,31,.91);
+--muted:#9eafca;--line:rgba(110,190,255,.25)
+}
+body{background:#02040b;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 canvas{display:block}
-#intro{
-position:fixed;inset:0;z-index:10;
-background:radial-gradient(ellipse at center,#14234c,#03040c 75%);
-display:flex;align-items:center;justify-content:center;
-text-align:center;padding:22px;transition:1s
-}
-.intro-box{max-width:500px}
-.logo{font-size:clamp(38px,9vw,65px);font-weight:900;letter-spacing:5px;
-background:linear-gradient(90deg,#65eaff,#a88bff,#fff);
--webkit-background-clip:text;color:transparent}
-.tag{letter-spacing:6px;color:#91a9d5;margin:14px 0 30px}
-p{color:#aabbd8;line-height:1.7}
-.btn{
-border:1px solid #4edbff;background:#092342;color:#fff;
-padding:14px 23px;border-radius:30px;margin:8px;
-font-size:14px;cursor:pointer
-}
-.btn:hover{background:#145184}
-#hud{position:fixed;top:18px;left:18px;right:18px;
-z-index:3;display:flex;justify-content:space-between;align-items:center;
-pointer-events:none}
+button{font-family:inherit;cursor:pointer}
+#loading{position:fixed;inset:0;z-index:30;background:#02040b;display:grid;place-items:center;color:var(--cyan);letter-spacing:4px;font-size:12px}
+#intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 45%,#16366b,#080d20 48%,#02040b 85%);transition:1s}
+.intro-box{max-width:560px}
+.logo{font-size:clamp(36px,9vw,68px);font-weight:900;letter-spacing:5px;background:linear-gradient(100deg,#fff,#6bdfff,#a68aff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.tag{font-size:12px;letter-spacing:7px;color:#a8c8ed;margin:15px 0 30px}
+.intro-box p{color:#a8b9d4;line-height:1.8;font-size:14px}
+.btn{border:1px solid #4b9ac6;background:linear-gradient(120deg,#0c2b4d,#102044);color:white;padding:12px 18px;border-radius:8px;font-size:11px;letter-spacing:1px;margin:7px;transition:.25s}
+.btn:hover{background:#14517c;transform:translateY(-2px)}
+.btn.primary{background:linear-gradient(120deg,#0878ae,#343b8b);border-color:#79dfff}
+#hud{position:fixed;z-index:4;top:15px;left:17px;right:17px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 #hud>*{pointer-events:auto}
-.small-logo{font-weight:bold;letter-spacing:2px;color:#7deaff}
-#sound{background:#10243b;border:1px solid #3b7298;
-color:white;padding:10px 13px;border-radius:20px}
-#hint{position:fixed;top:65px;left:50%;transform:translateX(-50%);
-color:#a9c9e8;font-size:11px;text-align:center;z-index:2;
-white-space:nowrap;pointer-events:none}
-#panel{
-display:none;position:fixed;z-index:5;left:50%;top:50%;
-transform:translate(-50%,-50%);width:min(88%,390px);
-padding:25px;border:1px solid #3c9bc7;border-radius:20px;
-background:rgba(4,13,32,.94);text-align:center;
-box-shadow:0 0 45px #0875a455
-}
-#panel h2{color:#8ceaff;margin-bottom:12px}
-#panel p{font-size:14px}
-#controls{
-position:fixed;bottom:24px;left:20px;z-index:4;
-display:grid;grid-template-columns:repeat(3,48px);
-gap:6px;opacity:.8
-}
-.move{
-width:48px;height:43px;border:1px solid #5c9ab9;
-border-radius:12px;background:#102b49cc;color:white;
-font-size:19px;touch-action:none
-}
+.small-logo{font-size:14px;font-weight:bold;letter-spacing:3px;color:#a4eaff;text-shadow:0 0 15px #168bff}
+#sound{background:#0a1c34dd;border:1px solid #376b8c;color:#d5f3ff;padding:10px 13px;border-radius:6px;font-size:10px}
+#hint{position:fixed;z-index:2;top:62px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:#9db8d7;white-space:nowrap;pointer-events:none}
+#world-list{position:fixed;z-index:4;right:16px;bottom:24px;display:flex;flex-direction:column;gap:7px;max-height:65vh;overflow:auto}
+.world-btn{min-width:145px;text-align:left;background:rgba(5,16,34,.83);border:1px solid #315779;color:#c9eaff;padding:11px 13px;border-radius:6px;font-size:10px;letter-spacing:1px;transition:.2s}
+.world-btn:hover,.world-btn.active{background:#103b60;border-color:#6be3ff;color:white}
+#controls{position:fixed;z-index:4;bottom:22px;left:15px;display:grid;grid-template-columns:repeat(3,43px);gap:5px}
+.move{height:39px;background:#0b2039dd;border:1px solid #46708f;border-radius:7px;color:#d5f3ff;font-size:16px;touch-action:none}
 .empty{visibility:hidden}
-#controls-note{position:fixed;bottom:8px;left:20px;
-font-size:9px;color:#8198b7;z-index:4}
-#world-list{position:fixed;right:15px;bottom:24px;z-index:4;
-display:flex;flex-direction:column;gap:6px;max-height:45vh;
-overflow:auto}
-.world-btn{background:#07182dcc;color:#bdeeff;border:1px solid #285b7a;
-padding:9px 12px;border-radius:15px;font-size:11px;text-align:left}
-#loading{position:fixed;inset:0;z-index:8;background:#02040d;
-display:flex;align-items:center;justify-content:center;
-color:#7deaff;letter-spacing:4px}
+#controls-note{position:fixed;z-index:4;bottom:7px;left:15px;color:#8095b1;font-size:9px}
+#detail{
+display:none;position:fixed;z-index:12;inset:0;overflow:auto;
+background:radial-gradient(ellipse at top right,#10294c 0%,#050b19 45%,#02040b 100%);
+padding:75px 18px 30px
+}
+.detail-inner{max-width:1000px;margin:auto}
+.detail-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:25px}
+.back{background:#10243c;border:1px solid #3a6b8b;color:white;padding:11px 15px;border-radius:6px}
+.world-kicker{font-size:10px;letter-spacing:4px;color:var(--cyan);margin-bottom:12px}
+#detailTitle{font-size:clamp(28px,7vw,52px);line-height:1.12;letter-spacing:1px;margin-bottom:15px}
+#detailIntro{max-width:680px;color:#aabbd3;font-size:14px;line-height:1.8}
+.hero-box{border:1px solid var(--line);background:linear-gradient(120deg,rgba(13,40,70,.8),rgba(8,14,34,.7));border-radius:14px;padding:24px;margin:20px 0}
+.hero-box h3{font-size:17px;margin-bottom:12px;color:#dff8ff}
+.hero-box p{font-size:13px;line-height:1.8;color:#aabbd3}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:7px 0 15px}
+.tab{white-space:nowrap;border:1px solid #315777;background:#0a1b32;color:#b8d9f4;padding:11px 16px;border-radius:6px;font-size:10px;letter-spacing:1px}
+.tab.active{background:#14517b;border-color:#6de1ff;color:white}
+.section-heading{font-size:19px;margin:22px 0 7px;color:#e8f8ff}
+.section-sub{color:#92a8c6;font-size:12px;line-height:1.7;margin-bottom:17px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.info-card{border:1px solid rgba(104,164,210,.23);background:linear-gradient(145deg,rgba(14,31,55,.94),rgba(5,12,27,.96));padding:17px;border-radius:10px;min-height:140px}
+.info-card .number{font-size:10px;color:var(--cyan);letter-spacing:2px;margin-bottom:12px}
+.info-card h3{font-size:14px;margin-bottom:9px;color:#e2f6ff}
+.info-card p{font-size:12px;line-height:1.7;color:#9eafc7}
+.status{display:inline-block;margin-top:12px;padding:5px 8px;border:1px solid #38647e;border-radius:4px;font-size:9px;color:#8edfff;letter-spacing:1px}
+.status.future{border-color:#66528e;color:#c8aaff}
+.status.live{border-color:#347b61;color:#8ef0bb}
+.world-content{display:none}
+.world-content.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.roadmap-item{border-left:2px solid #3989bb;padding:4px 0 20px 18px;margin-left:7px}
+.roadmap-item h3{font-size:13px;margin-bottom:7px}
+.roadmap-item p{font-size:12px;line-height:1.7;color:#9eafc7}
+.notice{padding:15px;border:1px solid #715c9c;background:#1a1530;border-radius:8px;color:#cdbaff;font-size:12px;line-height:1.7;margin-top:18px}
+#portal{display:none;position:fixed;z-index:15;inset:0;background:radial-gradient(ellipse at center,#112d4b,#030712 70%);padding:25px;place-items:center;text-align:center}
+.portal-box{max-width:500px}
+.portal-box h2{font-size:clamp(26px,7vw,43px);color:#a8eaff;margin-bottom:15px}
+.portal-box p{color:#a9bbd3;font-size:13px;line-height:1.8}
+#portalClose{margin-top:20px}
+footer{text-align:center;color:#637b9c;font-size:10px;padding:35px 0 10px;letter-spacing:2px}
 @media(max-width:600px){
-#world-list{right:9px;bottom:20px}
-.world-btn{font-size:9px;padding:8px}
-#controls{left:10px;bottom:20px}
+#world-list{right:8px;bottom:18px;max-height:53vh}
+.world-btn{min-width:120px;padding:9px;font-size:9px}
+#controls{left:9px;bottom:17px;grid-template-columns:repeat(3,37px)}
+.move{height:35px}
+#controls-note{left:9px}
+.cards{grid-template-columns:1fr}
+#hint{font-size:8px;letter-spacing:1px;top:57px}
+#detail{padding:70px 13px 25px}
+.hero-box{padding:18px}
 }
 </style>
 </head>
 <body>
 
-<div id="loading">INITIALIZING UNIVERSE...</div>
+<div id="loading">BUILDING YOUR UNIVERSE...</div>
 
 <div id="intro">
  <div class="intro-box">
   <div class="logo">RW UNIVERSE</div>
   <div class="tag">ALLPLUS · NO LIMIT</div>
-  <p>A new digital universe is waiting to be explored.<br>
-  Discover worlds beyond imagination.</p>
+  <p>A connected digital universe where gaming, technology, creativity and discovery come together.</p>
   <br>
-  <button class="btn" id="watch">WATCH INTRO</button>
-  <button class="btn" id="skip">SKIP INTRO</button>
-  <p style="font-size:10px;margin-top:20px">YOUR WORLD. YOUR EXPLORATION.</p>
+  <button class="btn primary" id="watch">WATCH INTRO</button>
+  <button class="btn" id="skip">ENTER UNIVERSE</button>
+  <p style="font-size:9px;margin-top:24px;letter-spacing:2px">SIX WORLDS · ONE UNIVERSE</p>
  </div>
 </div>
 
 <div id="hud">
- <div class="small-logo">RW UNIVERSE</div>
+ <div class="small-logo">RW / UNIVERSE</div>
  <button id="sound">SOUND: OFF</button>
 </div>
-
-<div id="hint">EXPLORE THE UNIVERSE · SELECT A PLANET TO ENTER</div>
-
-<div id="panel">
- <h2 id="worldTitle">WORLD</h2>
- <p id="worldDescription"></p>
- <br>
- <button class="btn" id="enterWorld">EXPLORE WORLD</button>
- <button class="btn" id="closePanel">BACK</button>
-</div>
+<div id="hint">SELECT A WORLD · DRAG TO LOOK AROUND</div>
 
 <div id="controls">
- <div class="empty"></div>
- <button class="move" data-move="forward">▲</button>
- <div class="empty"></div>
- <button class="move" data-move="left">◀</button>
- <button class="move" data-move="back">▼</button>
- <button class="move" data-move="right">▶</button>
+ <div class="empty"></div><button class="move" data-move="forward">▲</button><div class="empty"></div>
+ <button class="move" data-move="left">◀</button><button class="move" data-move="back">▼</button><button class="move" data-move="right">▶</button>
 </div>
-<div id="controls-note">MOBILE MOVEMENT</div>
-
+<div id="controls-note">MOVE AROUND</div>
 <div id="world-list"></div>
 
+<div id="detail">
+ <div class="detail-inner">
+  <div class="detail-top">
+   <div class="small-logo">RW / WORLD DATABASE</div>
+   <button class="back" id="detailBack">← UNIVERSE</button>
+  </div>
+  <div class="world-kicker" id="detailKicker">WORLD 01 / DIGITAL REALM</div>
+  <h1 id="detailTitle">WORLD NAME</h1>
+  <p id="detailIntro"></p>
+  <div class="hero-box">
+   <h3 id="heroHeading">ENTER A NEW EXPERIENCE</h3>
+   <p id="heroText"></p>
+  </div>
+  <div class="tabs" id="tabs">
+   <button class="tab active" data-tab="overview">OVERVIEW</button>
+   <button class="tab" data-tab="features">FEATURES</button>
+   <button class="tab" data-tab="activities">EXPERIENCES</button>
+   <button class="tab" data-tab="roadmap">ROADMAP</button>
+  </div>
+  <div id="overview" class="world-content active"></div>
+  <div id="features" class="world-content"></div>
+  <div id="activities" class="world-content"></div>
+  <div id="roadmap" class="world-content"></div>
+  <div class="notice">RW UNIVERSE is being developed in phases. Features marked FUTURE are planned and are not available yet.</div>
+  <footer>RW UNIVERSE · ALLPLUS · NO LIMIT</footer>
+ </div>
+</div>
+
+<div id="portal">
+ <div class="portal-box">
+  <div class="world-kicker">WORLD ACCESS</div>
+  <h2 id="portalTitle">WORLD</h2>
+  <p id="portalText"></p>
+  <button class="btn primary" id="portalClose">RETURN TO WORLD DETAILS</button>
+ </div>
+</div>
+
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x02040d);
-scene.fog=new THREE.FogExp2(0x02040d,0.0015);
-
-const camera=new THREE.PerspectiveCamera(
-60,innerWidth/innerHeight,.1,1500
-);
-camera.position.set(0,65,125);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0x8daaff,1.5));
-
-const sun=new THREE.PointLight(0x77cfff,350,500);
-sun.position.set(0,0,0);
-scene.add(sun);
-
-const starGeo=new THREE.BufferGeometry();
-const starPositions=[];
-for(let i=0;i<3500;i++){
- const r=THREE.MathUtils.randFloat(180,650);
- const a=Math.random()*Math.PI*2;
- const b=Math.acos(THREE.MathUtils.randFloat(-1,1));
- starPositions.push(
- r*Math.sin(b)*Math.cos(a),
- r*Math.cos(b),
- r*Math.sin(b)*Math.sin(a)
- );
-}
-starGeo.setAttribute('position',
-new THREE.Float32BufferAttribute(starPositions,3));
-const stars=new THREE.Points(starGeo,
-new THREE.PointsMaterial({
-color:0xb8d9ff,size:1.3,transparent:true,opacity:.8
-}));
-scene.add(stars);
-
-const core=new THREE.Mesh(
-new THREE.SphereGeometry(12,64,64),
-new THREE.MeshStandardMaterial({
-color:0x174c8d,emissive:0x063b88,
-emissiveIntensity:2,roughness:.35
-})
-);
-scene.add(core);
-
-const coreGlow=new THREE.Mesh(
-new THREE.SphereGeometry(13,32,32),
-new THREE.MeshBasicMaterial({
-color:0x299fff,transparent:true,opacity:.09,
-side:THREE.BackSide
-})
-);
-scene.add(coreGlow);
-
 const worlds=[
-{name:"GAMING UNIVERSE",color:0x168aff,
-desc:"Discover games, gaming experiences, reviews and the future home of RAIHAN: THE UNKNOWN.",
-pos:[55,8,0]},
-{name:"AI HUB",color:0x9d62ff,
-desc:"Explore artificial intelligence, useful tools, experiments and digital discoveries.",
-pos:[28,5,-48]},
-{name:"TECH & CYBER",color:0x19d6d0,
-desc:"Explore technology, cybersecurity education and the digital world.",
-pos:[-28,8,-48]},
-{name:"MYSTERY WORLD",color:0x9b75dc,
-desc:"Discover mysteries, puzzles, investigations and unexplained stories.",
-pos:[-55,5,0]},
-{name:"CREATOR STUDIO",color:0xff9c4c,
-desc:"A creative space for editing, design, content creation and imagination.",
-pos:[-28,8,48]},
-{name:"COMMUNITY",color:0x42e6a4,
-desc:"A place for community profiles, discussions, achievements and connection.",
-pos:[28,5,48]}
+{
+name:"GAMING UNIVERSE",color:0x168aff,position:[55,8,0],
+kicker:"WORLD 01 / PLAY · COMPETE · DISCOVER",
+intro:"A dedicated destination for gaming culture, interactive entertainment, game discovery and player creativity. Gaming Universe is designed to bring different gaming experiences together in one place.",
+hero:"Discover new games, explore gaming content and follow the development of original game projects.",
+overview:[
+["GAME DISCOVERY","A future catalogue where visitors can discover different games, browse categories and learn what each game offers."],
+["GAME REVIEWS","Detailed game reviews covering gameplay, features, experience, strengths and areas that could improve."],
+["RAIHAN: THE UNKNOWN","The planned original mystery-adventure game project, with its own story, characters and world."],
+["GAMING COMMUNITY","A future place for gaming discussions, player achievements and community activities."]
+],
+features:[
+["GAME LIBRARY","Organised game listings with descriptions, categories and access information."],
+["GAME DETAILS","Individual pages with game information, screenshots, gameplay details and updates."],
+["REVIEWS & RATINGS","A planned rating and review system for visitors."],
+["ORIGINAL PROJECTS","Development updates and information about RW original games."]
+],
+activities:[
+["DISCOVER","Browse game categories and learn about different gaming experiences."],
+["READ REVIEWS","Explore detailed opinions and game information."],
+["FOLLOW DEVELOPMENT","Read updates about original RW gaming projects."],
+["SHARE EXPERIENCES","A community discussion feature planned for a future phase."]
+],
+roadmap:[
+["PHASE 1 · FOUNDATION","Build the gaming landing page, game catalogue structure and information pages."],
+["PHASE 2 · GAME EXPERIENCE","Add richer game profiles, review layouts and supported playable experiences."],
+["PHASE 3 · ORIGINAL GAME","Develop and introduce the RAIHAN: THE UNKNOWN project."],
+["PHASE 4 · COMMUNITY","Introduce player profiles, achievements and community features."]
+]
+},
+{
+name:"AI HUB",color:0x9d62ff,position:[28,5,-48],
+kicker:"WORLD 02 / INTELLIGENCE · INNOVATION",
+intro:"An exploration space for artificial intelligence, creative technology, learning resources and practical digital tools. The aim is to make AI easier to understand and explore.",
+hero:"Discover how intelligent technology can support learning, creativity and everyday digital work.",
+overview:[
+["AI DISCOVERY","Understand artificial intelligence, how it works and where it is used."],
+["AI TOOL DIRECTORY","A planned collection of AI tools organised by their purpose and capabilities."],
+["AI LEARNING","Beginner-friendly explanations, guides and educational resources."],
+["AI CREATIVE LAB","Explore how AI can support writing, design, ideas and digital creativity."]
+],
+features:[
+["TOOL PROFILES","Individual tool pages with descriptions, supported features and usage information."],
+["LEARNING GUIDES","Step-by-step educational content for understanding AI concepts."],
+["CREATIVE RESOURCES","Ideas and workflows for responsible creative use of AI."],
+["AI UPDATES","A planned section for developments and important technology updates."]
+],
+activities:[
+["LEARN","Explore explanations of AI concepts and terminology."],
+["DISCOVER TOOLS","Browse information about different AI platforms."],
+["CREATE IDEAS","Explore creative workflows and project inspiration."],
+["READ UPDATES","Follow selected developments in artificial intelligence."]
+],
+roadmap:[
+["PHASE 1 · AI DIRECTORY","Create organised categories and detailed tool information."],
+["PHASE 2 · LEARNING CENTRE","Add tutorials, explainers and beginner learning paths."],
+["PHASE 3 · CREATIVE LAB","Build project showcases and creative resource pages."],
+["PHASE 4 · SMART EXPERIENCES","Explore useful interactive AI-powered experiences."]
+]
+},
+{
+name:"TECH & CYBER",color:0x19d6d0,position:[-28,8,-48],
+kicker:"WORLD 03 / TECHNOLOGY · DIGITAL SAFETY",
+intro:"A technology and cybersecurity learning environment covering digital knowledge, online safety, privacy awareness and responsible technology use.",
+hero:"Understand the digital world, learn how to protect information and explore technology with confidence.",
+overview:[
+["TECH EXPLORER","Discover devices, software, websites and the technology behind digital experiences."],
+["CYBERSECURITY EDUCATION","Learn about common online risks, digital safety and responsible security practices."],
+["PRIVACY & PROTECTION","Understand account safety, privacy settings, strong authentication and data protection."],
+["TECH KNOWLEDGE","Explore clear explanations of important digital concepts."]
+],
+features:[
+["SECURITY GUIDES","Educational guides about safer browsing and account protection."],
+["DIGITAL PRIVACY","Learn how personal information is collected and protected."],
+["TECH EXPLAINERS","Understand software, hardware, networks and modern technology."],
+["SAFETY AWARENESS","Recognise suspicious messages, scams and unsafe online behaviour."]
+],
+activities:[
+["LEARN CYBER BASICS","Explore introductory cybersecurity concepts."],
+["CHECK YOUR KNOWLEDGE","Future educational quizzes about privacy and online safety."],
+["EXPLORE TECHNOLOGY","Read explanations of devices and digital systems."],
+["STAY INFORMED","Follow technology and cybersecurity learning updates."]
+],
+roadmap:[
+["PHASE 1 · KNOWLEDGE BASE","Build technology and cybersecurity educational pages."],
+["PHASE 2 · LEARNING MODULES","Add structured topics and interactive quizzes."],
+["PHASE 3 · RESOURCE CENTRE","Organise useful guides and reference materials."],
+["PHASE 4 · DIGITAL AWARENESS","Expand learning experiences and safety resources."]
+]
+},
+{
+name:"MYSTERY WORLD",color:0x9b75dc,position:[-55,5,0],
+kicker:"WORLD 04 / QUESTIONS · CLUES · DISCOVERY",
+intro:"A world built around mysteries, puzzles, unusual stories and investigative thinking. Visitors will explore questions, connect clues and discover the stories behind intriguing subjects.",
+hero:"Every mystery begins with a question. Explore stories, puzzles and discoveries.",
+overview:[
+["MYSTERY STORIES","A collection of interesting mysteries and unexplained historical stories."],
+["PUZZLE ZONE","A planned collection of logic puzzles, riddles and brain challenges."],
+["CASE FILES","Organised story-based investigations with clues and background information."],
+["DISCOVERY ARCHIVE","A growing collection of fascinating facts and unusual discoveries."]
+],
+features:[
+["STORY LIBRARY","Detailed mystery stories with context and related information."],
+["LOGIC CHALLENGES","Puzzles designed to encourage reasoning and problem-solving."],
+["CASE EXPLORATION","Structured fictional and educational investigation experiences."],
+["MYSTERY UPDATES","New stories, puzzles and discoveries added over time."]
+],
+activities:[
+["READ A CASE","Explore a mystery story and its available clues."],
+["SOLVE A PUZZLE","Try future interactive logic and reasoning challenges."],
+["DISCOVER FACTS","Explore unusual facts and historical subjects."],
+["FOLLOW THE STORY","Read connected stories and additional background."]
+],
+roadmap:[
+["PHASE 1 · STORY ARCHIVE","Create mystery categories and story pages."],
+["PHASE 2 · PUZZLE SYSTEM","Introduce interactive riddles and logic challenges."],
+["PHASE 3 · CASE FILES","Develop structured story-based investigations."],
+["PHASE 4 · INTERACTIVE MYSTERIES","Build larger connected mystery experiences."]
+]
+},
+{
+name:"CREATOR STUDIO",color:0xff9c4c,position:[-28,8,48],
+kicker:"WORLD 05 / CREATE · DESIGN · PUBLISH",
+intro:"A creative environment for video creators, designers, editors and digital storytellers. Creator Studio will bring useful resources and project inspiration into one destination.",
+hero:"Turn ideas into creative projects through learning, experimentation and imagination.",
+overview:[
+["VIDEO CREATION","Explore video editing concepts, storytelling and content planning."],
+["DESIGN SPACE","Discover graphic design, visual composition and creative inspiration."],
+["CREATOR RESOURCES","A planned collection of useful references and learning materials."],
+["PROJECT SHOWCASE","A place to present creative projects and selected work."]
+],
+features:[
+["EDITING KNOWLEDGE","Guides about editing techniques, pacing and storytelling."],
+["DESIGN LEARNING","Explore layouts, typography, visual hierarchy and composition."],
+["CONTENT PLANNING","Learn how to organise ideas and develop content projects."],
+["PORTFOLIO SPACE","A future showcase for creative work and project descriptions."]
+],
+activities:[
+["LEARN EDITING","Explore video editing guides and creative techniques."],
+["EXPLORE DESIGN","Discover visual styles and design principles."],
+["PLAN A PROJECT","Use future planning resources for creative ideas."],
+["SHOWCASE WORK","A planned project gallery for creators."]
+],
+roadmap:[
+["PHASE 1 · CREATOR LIBRARY","Build resource categories and educational pages."],
+["PHASE 2 · CREATIVE GUIDES","Add structured tutorials and examples."],
+["PHASE 3 · PROJECT SHOWCASE","Create creator portfolio and project presentation pages."],
+["PHASE 4 · CREATOR COMMUNITY","Introduce sharing and collaboration features."]
+]
+},
+{
+name:"COMMUNITY",color:0x42e6a4,position:[28,5,48],
+kicker:"WORLD 06 / CONNECT · SHARE · GROW",
+intro:"The social centre of RW UNIVERSE. A future space where visitors can connect around shared interests, explore community projects and take part in the growth of the universe.",
+hero:"A universe becomes more meaningful when people can contribute to its journey.",
+overview:[
+["COMMUNITY SPACE","A future home for conversations and shared interests."],
+["MEMBER PROFILES","Planned visitor profiles with personal introductions and interests."],
+["ACHIEVEMENTS","A future system for recognising community participation."],
+["RW FEEDBACK","A planned way to share suggestions, report issues and request features."]
+],
+features:[
+["DISCUSSION AREAS","Organised spaces for gaming, technology and creative discussions."],
+["PROFILE SYSTEM","A future profile experience for community members."],
+["FEEDBACK CENTRE","A planned feedback and suggestion submission system."],
+["COMMUNITY UPDATES","News and announcements about the RW UNIVERSE project."]
+],
+activities:[
+["EXPLORE TOPICS","Discover different community interest areas."],
+["SHARE IDEAS","A planned space for suggestions and project ideas."],
+["FOLLOW UPDATES","Read announcements about new features and changes."],
+["CONTRIBUTE","Participate in future community activities."]
+],
+roadmap:[
+["PHASE 1 · COMMUNITY FOUNDATION","Create community information and update pages."],
+["PHASE 2 · FEEDBACK SYSTEM","Develop a secure system for suggestions and issue reports."],
+["PHASE 3 · MEMBER PROFILES","Build profile and achievement features."],
+["PHASE 4 · COMMUNITY EXPERIENCE","Introduce supported discussion and participation features."]
+]
+}
 ];
 
-const planetMeshes=[];
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
-let selected=null;
-let cinematic=false;
-let soundOn=false;
-let angle=0;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x02040b);
+scene.fog=new THREE.FogExp2(0x02040b,.0009);
 
-function makeLabel(text,color){
- const c=document.createElement('canvas');
- c.width=512;c.height=100;
- const ctx=c.getContext('2d');
- ctx.fillStyle='#ffffff';
- ctx.font='bold 30px Arial';
- ctx.textAlign='center';
- ctx.fillText(text,256,55);
- const tex=new THREE.CanvasTexture(c);
- const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
- map:tex,transparent:true,depthTest:false
- }));
- sprite.scale.set(23,4.5,1);
- return sprite;
-}
-
-worlds.forEach((w,i)=>{
- const group=new THREE.Group();
- const geo=new THREE.SphereGeometry(7,48,48);
- const mat=new THREE.MeshStandardMaterial({
- color:w.color,roughness:.55,metalness:.2,
- emissive:w.color,emissiveIntensity:.22
- });
- const planet=new THREE.Mesh(geo,mat);
- group.add(planet);
-
- const atmosphere=new THREE.Mesh(
- new THREE.SphereGeometry(7.8,32,32),
- new THREE.MeshBasicMaterial({
- color:w.color,transparent:true,opacity:.13,
- side:THREE.BackSide
- }));
- group.add(atmosphere);
-
- if(i===0||i===3){
-  const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(10,.35,8,100),
-  new THREE.MeshBasicMaterial({color:w.color}));
-  ring.rotation.x=Math.PI/2.4;
-  group.add(ring);
- }
-
- const label=makeLabel(w.name,w.color);
- label.position.y=12;
- group.add(label);
-
- group.position.set(...w.pos);
- scene.add(group);
- planetMeshes.push({group,planet,data:w});
-
- const btn=document.createElement('button');
- btn.className='world-btn';
- btn.textContent=w.name;
- btn.onclick=()=>openWorld(w);
- document.getElementById('world-list').appendChild(btn);
-});
-
-function openWorld(w){
- selected=w;
- document.getElementById('worldTitle').textContent=w.name;
- document.getElementById('worldDescription').textContent=w.desc;
- document.getElementById('panel').style.display='block';
-}
-function closeWorld(){
- document.getElementById('panel').style.display='none';
- selected=null;
-}
-document.getElementById('closePanel').onclick=closeWorld;
-document.getElementById('enterWorld').onclick=()=>{
- if(!selected)return;
- document.getElementById('worldTitle').textContent=selected.name;
- document.getElementById('worldDescription').textContent=
- "Welcome to "+selected.name+". This world is part of the RW UNIVERSE development roadmap. Its full experience will arrive in a future phase.";
- document.getElementById('enterWorld').style.display='none';
-};
-document.getElementById('closePanel').addEventListener('click',()=>{
- document.getElementById('enterWorld').style.display='inline-block';
-});
-
-let keys={};
-window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-document.querySelectorAll('.move').forEach(btn=>{
- const key=btn.dataset.move;
- const down=e=>{e.preventDefault();keys[key]=true};
- const up=e=>{e.preventDefault();keys[key]=false};
- btn.addEventListener('pointerdown',down);
- btn.addEventListener('pointerup',up);
- btn.addEventListener('pointerleave',up);
- btn.addEventListener('pointercancel',up);
-});
-
-let startX=0,startY=0;
-renderer.domElement.addEventListener('pointerdown',e=>{
- startX=e.clientX;startY=e.clientY;
-});
-renderer.domElement.addEventListener('pointerup',e=>{
- if(Math.abs(e.clientX-startX)>8||
- Math.abs(e.clientY-startY)>8)return;
- pointer.x=(e.clientX/innerWidth)*2-1;
- pointer.y=-(e.clientY/innerHeight)*2+1;
- raycaster.setFromCamera(pointer,camera);
- const hits=raycaster.intersectObjects(
- planetMeshes.map(p=>p.planet),false);
- if(hits.length){
- const found=planetMeshes.find(p=>p.planet===hits[0].object);
- if(found)openWorld(found.data);
- }
-});
-
-function startUniverse(watch){
- document.getElementById('intro').style.opacity='0';
- setTimeout(()=>document.getElementById('intro').style.display='none',1000);
- cinematic=watch;
- angle=0;
-}
-
-document.getElementById('watch').onclick=()=>startUniverse(true);
-document.getElementById('skip').onclick=()=>startUniverse(false);
-
-document.getElementById('sound').onclick=()=>{
- soundOn=!soundOn;
- document.getElementById('sound').textContent=
- soundOn?'SOUND: ON':'SOUND: OFF';
-};
-
-function animate(){
- requestAnimationFrame(animate);
- const t=performance.now()*.001;
-
- planetMeshes.forEach((p,i)=>{
-  p.group.rotation.y=t*.12+i*.2;
-  p.planet.position.y=Math.sin(t*.7+i)*.7;
- });
-
- stars.rotation.y=t*.008;
-
- if(cinematic){
-  angle+=.0018;
-  camera.position.x=Math.sin(angle)*125;
-  camera.position.z=Math.cos(angle)*125;
-  camera.position.y=48+Math.sin(angle*2)*12;
-  camera.lookAt(0,0,0);
-  if(angle>Math.PI*2)cinematic=false;
- }else{
-  const speed=1.1;
-  if(keys.forward||keys.w)camera.position.z-=speed;
-  if(keys.back||keys.s)camera.position.z+=speed;
-  if(keys.left||keys.a)camera.position.x-=speed;
-  if(keys.right||keys.d)camera.position.x+=speed;
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-120,120);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-120,120);
-  camera.lookAt(0,0,0);
- }
- renderer.render(scene,camera);
-}
-
-animate();
-
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-document.getElementById('loading').style.display='none';
-</script>
-</body>
-</html>
+const camer
